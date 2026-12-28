@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../books/presentation/widgets/book_card.dart';
 import '../../data/models/order_model.dart';
 import '../providers/orders_provider.dart';
@@ -20,25 +21,55 @@ class OrderDetailsScreen extends ConsumerStatefulWidget {
 class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
   bool _isUpdating = false;
 
+  String _localizedStatus(AppLocalizations l10n, OrderModel order) {
+    switch (order.status) {
+      case 'preparing':
+        return l10n.preparing;
+      case 'shipped':
+        return l10n.shipped;
+      case 'received':
+        return l10n.received;
+      default:
+        return order.statusLabel;
+    }
+  }
+
+  String _localizedPaymentMethod(AppLocalizations l10n, OrderModel order) {
+    final raw = order.paymentMethodLabel.toLowerCase();
+    if (raw.contains('نقد') || raw.contains('cash')) {
+      return l10n.cashOnDelivery;
+    }
+    if (raw.contains('حوالة') ||
+        raw.contains('إلكترون') ||
+        raw.contains('transfer') ||
+        raw.contains('bank') ||
+        raw.contains('electronic')) {
+      return l10n.bankTransfer;
+    }
+    return order.paymentMethodLabel;
+  }
+
   Future<void> _confirmAndMarkReceived(OrderModel order) async {
+    final l10n = AppLocalizations.of(context)!;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.card,
-        title: const Text(
-          'تأكيد استلام الطلب',
-          style: TextStyle(color: AppColors.primaryDark),
+        title: Text(
+          l10n.confirmReceiptTitle,
+          style: const TextStyle(color: AppColors.primaryDark),
         ),
         content: Text(
-          'هل استلمت جميع كتب الطلب #${order.id} بالفعل؟',
+          l10n.confirmReceiptMessage(order.id),
           style: const TextStyle(color: AppColors.textPrimary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'إلغاء',
-              style: TextStyle(color: AppColors.textSecondary),
+            child: Text(
+              l10n.cancel,
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
           ),
           ElevatedButton(
@@ -47,7 +78,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
               foregroundColor: AppColors.card,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('نعم، تم الاستلام'),
+            child: Text(l10n.yesMarkReceived),
           ),
         ],
       ),
@@ -60,11 +91,11 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
       await ref.read(markOrderReceivedProvider)(order.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تحديث حالة الطلب إلى "مستلمة" بنجاح')),
+        SnackBar(content: Text(l10n.orderMarkedReceivedSuccess)),
       );
     } on DioException catch (e) {
       final data = e.response?.data;
-      String msg = 'تعذر تحديث حالة الطلب';
+      String msg = l10n.failedUpdateOrderStatus;
       if (data is Map<String, dynamic> && data['message'] is String) {
         msg = data['message'] as String;
       }
@@ -74,7 +105,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('حدث خطأ في الاتصال بالسيرفر')),
+          SnackBar(content: Text(l10n.serverConnectionError)),
         );
       }
     } finally {
@@ -84,6 +115,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final orderAsync = ref.watch(orderDetailsProvider(widget.orderId));
 
     return Scaffold(
@@ -93,7 +125,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primaryDark),
         title: Text(
-          'تفاصيل الطلب #${widget.orderId}',
+          '${l10n.orderDetails} #${widget.orderId}',
           style: const TextStyle(
             color: AppColors.primaryDark,
             fontWeight: FontWeight.w700,
@@ -108,11 +140,11 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('تعذر تحميل تفاصيل الطلب'),
+              Text(l10n.failedLoadOrderDetails),
               TextButton(
                 onPressed: () =>
                     ref.invalidate(orderDetailsProvider(widget.orderId)),
-                child: const Text('إعادة المحاولة'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
@@ -143,7 +175,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'طلب #${order.id}',
+                                  '${l10n.orderLabel} #${order.id}',
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
@@ -152,42 +184,42 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                                 ),
                                 OrderStatusBadge(
                                   status: order.status,
-                                  label: order.statusLabel,
+                                  label: _localizedStatus(l10n, order),
                                 ),
                               ],
                             ),
                             const Divider(height: 20, color: AppColors.border),
                             _InfoRow(
-                              label: 'حالة الدفع',
+                              label: l10n.paymentStatus,
                               trailing: PaymentStatusBadge(
                                 isPaid: order.isPaid,
-                                label: order.paymentStatusLabel,
+                                label: order.isPaid ? l10n.paid : l10n.unpaid,
                               ),
                             ),
                             const SizedBox(height: 8),
                             _InfoRow(
-                              label: 'طريقة الدفع',
-                              value: order.paymentMethodLabel,
+                              label: l10n.paymentMethod,
+                              value: _localizedPaymentMethod(l10n, order),
                             ),
                             if (order.paymentInfo != null &&
                                 order.paymentInfo!.isNotEmpty) ...[
                               const SizedBox(height: 8),
                               _InfoRow(
-                                label: 'معلومات الدفع',
+                                label: l10n.paymentInfo,
                                 value: order.paymentInfo!,
                               ),
                             ],
                             const SizedBox(height: 8),
                             _InfoRow(
-                              label: 'العنوان',
+                              label: l10n.address,
                               value: order.address.isNotEmpty
                                   ? order.address
-                                  : 'غير محدد',
+                                  : l10n.notSpecified,
                             ),
                             if (order.formattedCreatedAt.isNotEmpty) ...[
                               const SizedBox(height: 8),
                               _InfoRow(
-                                label: 'تاريخ الطلب',
+                                label: l10n.orderDate,
                                 value: order.formattedCreatedAt,
                               ),
                             ],
@@ -198,7 +230,7 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
 
                       // قائمة الكتب وتواريخ الإرجاع
                       Text(
-                        'الكتب المستعارة (${order.items.length})',
+                        '${l10n.borrowedBooks} (${order.items.length})',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -230,15 +262,15 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'المبلغ الإجمالي',
-                          style: TextStyle(
+                        Text(
+                          l10n.totalPrice,
+                          style: const TextStyle(
                             fontSize: 15,
                             color: AppColors.textSecondary,
                           ),
                         ),
                         Text(
-                          '${order.totalPrice.toStringAsFixed(0)} ل.س',
+                          '${order.totalPrice.toStringAsFixed(0)} ${l10n.currencySyp}',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -274,9 +306,9 @@ class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
                                   ),
                                 )
                               : const Icon(Icons.check_circle_outline),
-                          label: const Text(
-                            'تم الاستلام',
-                            style: TextStyle(
+                          label: Text(
+                            l10n.markAsReceived,
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
@@ -342,6 +374,7 @@ class _OrderItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final daysLeft = item.daysLeft;
 
     return Container(
@@ -379,7 +412,7 @@ class _OrderItemCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'الكمية: ${item.quantity} · ${item.subtotal.toStringAsFixed(0)} ل.س',
+                  '${l10n.quantity}: ${item.quantity} · ${item.subtotal.toStringAsFixed(0)} ${l10n.currencySyp}',
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -401,7 +434,7 @@ class _OrderItemCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'الإرجاع: ${item.returnDate}',
+                          '${l10n.returnDateLabel}: ${item.returnDate}',
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -424,8 +457,8 @@ class _OrderItemCard extends StatelessWidget {
                         ),
                         child: Text(
                           daysLeft < 0
-                              ? 'متأخر ${daysLeft.abs()} يوم'
-                              : 'متبقي $daysLeft يوم',
+                              ? l10n.overdueDays(daysLeft.abs())
+                              : l10n.remainingDays(daysLeft),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../cart/presentation/providers/cart_provider.dart';
+import '../../../cart/presentation/screens/cart_screen.dart';
 import '../providers/books_provider.dart';
 import '../widgets/book_card.dart';
 import '../widgets/category_chip.dart';
@@ -9,14 +13,12 @@ import 'book_details_screen.dart';
 import 'category_books_screen.dart';
 import 'search_screen.dart';
 
-import '../../../cart/presentation/providers/cart_provider.dart';
-import '../../../cart/presentation/screens/cart_screen.dart';
-
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final selectedCategoryId = ref.watch(selectedHomeCategoryProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
@@ -42,69 +44,111 @@ class HomeScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'مرحباً بك',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.welcomeBack,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      ),
-                      Text(
-                        'ماذا تقرأ اليوم؟',
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primaryDark,
+                        Text(
+                          l10n.whatWillYouReadToday,
+                          style: const TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryDark,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  // زر السلة (سيُربط بشاشة السلة في المرحلة 3)
+                  const SizedBox(width: 8),
                   Consumer(
-  builder: (context, ref, _) {
-    final count = ref.watch(cartCountProvider);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        CircleAvatar(
-          radius: 20,
-          backgroundColor: AppColors.chipBg,
-          child: IconButton(
-            icon: const Icon(
-              Icons.shopping_bag_outlined,
-              color: AppColors.primaryDark,
-              size: 20,
-            ),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const CartScreen()),
-            ),
-          ),
-        ),
-        if (count > 0)
-          Positioned(
-            top: -4,
-            right: -4,
-            child: CircleAvatar(
-              radius: 9,
-              backgroundColor: AppColors.primary,
-              child: Text(
-                '$count',
-                style: const TextStyle(
-                  color: AppColors.card,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  },
-),
+                    builder: (context, ref, _) {
+                      final count = ref.watch(cartCountProvider);
+                      final isArabic =
+                          ref.watch(localeProvider).languageCode == 'ar';
+
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // زر تبديل اللغة (عربي / إنجليزي)
+                          Material(
+                            color: AppColors.chipBg,
+                            shape: const CircleBorder(),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () {
+                                ref.read(localeProvider.notifier).state =
+                                    isArabic
+                                        ? const Locale('en')
+                                        : const Locale('ar');
+                              },
+                              child: SizedBox(
+                                width: 40,
+                                height: 40,
+                                child: Center(
+                                  child: Text(
+                                    isArabic ? 'EN' : 'ع',
+                                    style: const TextStyle(
+                                      color: AppColors.primaryDark,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          // زر السلة
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              CircleAvatar(
+                                radius: 20,
+                                backgroundColor: AppColors.chipBg,
+                                child: IconButton(
+                                  icon: const Icon(
+                                    Icons.shopping_bag_outlined,
+                                    color: AppColors.primaryDark,
+                                    size: 20,
+                                  ),
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const CartScreen(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (count > 0)
+                                Positioned(
+                                  top: -4,
+                                  right: -4,
+                                  child: CircleAvatar(
+                                    radius: 9,
+                                    backgroundColor: AppColors.primary,
+                                    child: Text(
+                                      '$count',
+                                      style: const TextStyle(
+                                        color: AppColors.card,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -123,15 +167,19 @@ class HomeScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: AppColors.inputBorder),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(Icons.search, color: AppColors.textSecondary),
-                      SizedBox(width: 10),
-                      Text(
-                        'ابحث باسم الكتاب أو المؤلف أو التصنيف',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 14,
+                      const Icon(Icons.search, color: AppColors.textSecondary),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          l10n.searchBooksHint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
                     ],
@@ -154,9 +202,9 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  error: (_, __) => const Text(
-                    'تعذر تحميل التصنيفات',
-                    style: TextStyle(color: AppColors.badgeDangerText),
+                  error: (_, __) => Text(
+                    l10n.failedLoadCategories,
+                    style: const TextStyle(color: AppColors.badgeDangerText),
                   ),
                   data: (categories) => ListView.separated(
                     scrollDirection: Axis.horizontal,
@@ -165,7 +213,7 @@ class HomeScreen extends ConsumerWidget {
                     itemBuilder: (_, index) {
                       if (index == 0) {
                         return CategoryChip(
-                          label: 'الكل',
+                          label: l10n.all,
                           isSelected: selectedCategoryId == null,
                           onTap: () => ref
                               .read(selectedHomeCategoryProvider.notifier)
@@ -204,7 +252,10 @@ class HomeScreen extends ConsumerWidget {
                         size: 36,
                       ),
                       const SizedBox(height: 8),
-                      const Text('تعذر تحميل الكتب، تأكد من الاتصال بالسيرفر'),
+                      Text(
+                        l10n.failedLoadBooks,
+                        textAlign: TextAlign.center,
+                      ),
                       const SizedBox(height: 8),
                       TextButton(
                         onPressed: () => ref.invalidate(
@@ -212,7 +263,7 @@ class HomeScreen extends ConsumerWidget {
                             BooksFilter(categoryId: selectedCategoryId),
                           ),
                         ),
-                        child: const Text('إعادة المحاولة'),
+                        child: Text(l10n.retry),
                       ),
                     ],
                   ),
@@ -220,12 +271,14 @@ class HomeScreen extends ConsumerWidget {
                 data: (paginated) {
                   final books = paginated.items;
                   if (books.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.only(top: 48),
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 48),
                       child: Center(
                         child: Text(
-                          'لا توجد كتب متوفرة حالياً',
-                          style: TextStyle(color: AppColors.textSecondary),
+                          l10n.noBooksAvailable,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
                     );
@@ -238,9 +291,9 @@ class HomeScreen extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'وصل حديثاً',
-                            style: TextStyle(
+                          Text(
+                            l10n.newArrivals,
+                            style: const TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
@@ -255,9 +308,9 @@ class HomeScreen extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                            child: const Text(
-                              'عرض الكل',
-                              style: TextStyle(
+                            child: Text(
+                              l10n.viewAll,
+                              style: const TextStyle(
                                 fontSize: 13,
                                 color: AppColors.primary,
                               ),
@@ -290,10 +343,10 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 20),
 
-                      // قسم "جميع الكتب / الأكثر استعارة"
-                      const Text(
-                        'الأكثر استعارة',
-                        style: TextStyle(
+                      // قسم "الأكثر استعارة"
+                      Text(
+                        l10n.mostBorrowed,
+                        style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,

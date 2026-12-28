@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/dio_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/location_service.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../orders/presentation/providers/orders_provider.dart';
 import '../../../orders/presentation/screens/my_orders_screen.dart';
 import '../providers/cart_provider.dart';
@@ -37,7 +38,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     super.dispose();
   }
 
- Future<void> _fetchCurrentLocation() async {
+  Future<void> _fetchCurrentLocation() async {
     setState(() => _isFetchingLocation = true);
     try {
       final position = await LocationService.getCurrentLocation();
@@ -48,12 +49,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           await LocationService.getAddressFromCoordinates(lat, lng);
 
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       setState(() {
         _lat = lat;
         _lng = lng;
         _locationDetected = true;
         _addressController.text = resolvedAddress ??
-            'موقع محدد عبر GPS (${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)})';
+            l10n.gpsLocationCoords(
+              lat.toStringAsFixed(5),
+              lng.toStringAsFixed(5),
+            );
         _addressController.selection = TextSelection.fromPosition(
           TextPosition(offset: _addressController.text.length),
         );
@@ -61,14 +66,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
       _showSnack(
         resolvedAddress != null
-            ? 'تم تحديد موقعك وتعبئة العنوان تلقائياً'
-            : 'تم التقاط الإحداثيات وإضافتها للحقل، يمكنك تعديل العنوان يدوياً',
+            ? l10n.locationDetectedAddressFilled
+            : l10n.coordinatesCapturedManualEdit,
       );
     } on LocationException catch (e) {
       if (mounted) _showSnack(e.message);
     } catch (_) {
       if (mounted) {
-        _showSnack('تعذر تحديد الموقع، تأكد من تفعيل الـ GPS وحاول مرة أخرى');
+        final l10n = AppLocalizations.of(context)!;
+        _showSnack(l10n.failedDetectLocation);
       }
     } finally {
       if (mounted) setState(() => _isFetchingLocation = false);
@@ -76,6 +82,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Future<void> _pickReturnDate(int bookId, DateTime? current) async {
+    final l10n = AppLocalizations.of(context)!;
     final tomorrow = DateTime.now().add(const Duration(days: 1));
     final picked = await showDatePicker(
       context: context,
@@ -84,7 +91,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           : tomorrow.add(const Duration(days: 6)),
       firstDate: tomorrow,
       lastDate: DateTime.now().add(const Duration(days: 180)),
-      helpText: 'اختر تاريخ إرجاع الكتاب',
+      helpText: l10n.selectReturnDate,
     );
 
     if (picked != null) {
@@ -95,9 +102,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Future<void> _submitOrder() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final l10n = AppLocalizations.of(context)!;
     final items = ref.read(cartProvider);
     if (items.isEmpty) {
-      _showSnack('السلة فارغة');
+      _showSnack(l10n.cartEmpty);
       return;
     }
 
@@ -106,7 +114,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final todayOnly = DateTime(today.year, today.month, today.day);
     for (final item in items) {
       if (item.returnDate == null || !item.returnDate!.isAfter(todayOnly)) {
-        _showSnack('يرجى تحديد تاريخ إرجاع بعد اليوم لكتاب: ${item.book.title}');
+        _showSnack(l10n.selectValidReturnDateForBook(item.book.title));
         return;
       }
     }
@@ -131,23 +139,26 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       ref.read(cartProvider.notifier).clear();
       ref.invalidate(ordersProvider);
       if (!mounted) return;
-      _showSnack('تم إرسال طلب الاستعارة بنجاح');
+      _showSnack(AppLocalizations.of(context)!.orderSubmittedSuccess);
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MyOrdersScreen()),
         (route) => route.isFirst,
       );
     } on DioException catch (e) {
       final data = e.response?.data;
-      String msg = 'حدث خطأ أثناء إرسال الطلب';
+      if (!mounted) return;
+      String msg = AppLocalizations.of(context)!.errorSubmittingOrder;
       if (data is Map<String, dynamic>) {
         if (data['message'] is String &&
             (data['message'] as String).isNotEmpty) {
           msg = data['message'] as String;
         }
       }
-      if (mounted) _showSnack(msg);
+      _showSnack(msg);
     } catch (_) {
-      if (mounted) _showSnack('تعذر الاتصال بالسيرفر، حاول مرة أخرى');
+      if (mounted) {
+        _showSnack(AppLocalizations.of(context)!.serverConnectionTryAgain);
+      }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -167,6 +178,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final items = ref.watch(cartProvider);
     final total = ref.watch(cartTotalProvider);
 
@@ -176,9 +188,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primaryDark),
-        title: const Text(
-          'إتمام الطلب',
-          style: TextStyle(
+        title: Text(
+          l10n.checkout,
+          style: const TextStyle(
             color: AppColors.primaryDark,
             fontWeight: FontWeight.w700,
           ),
@@ -190,9 +202,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: [
             // 1. الكتب وتاريخ الإرجاع لكل كتاب
-            const Text(
-              'تواريخ إرجاع الكتب',
-              style: TextStyle(
+            Text(
+              l10n.bookReturnDates,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primaryDark,
@@ -225,7 +237,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'الكمية: ${item.quantity} · ${item.subtotal.toStringAsFixed(0)} ل.س',
+                            '${l10n.quantity}: ${item.quantity} · ${item.subtotal.toStringAsFixed(0)} ${l10n.currencySyp}',
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
@@ -234,6 +246,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primaryDark,
@@ -247,7 +260,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           _pickReturnDate(item.book.id, item.returnDate),
                       icon: const Icon(Icons.calendar_today, size: 15),
                       label: Text(
-                        item.formattedReturnDate ?? 'اختر تاريخاً',
+                        item.formattedReturnDate ?? l10n.pickDate,
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -258,9 +271,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             const SizedBox(height: 18),
 
             // 2. الموقع والعنوان (مع زر GPS)
-            const Text(
-              'عنوان التوصيل والموقع',
-              style: TextStyle(
+            Text(
+              l10n.deliveryAddress,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primaryDark,
@@ -271,9 +284,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               controller: _addressController,
               maxLines: 2,
               validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'العنوان مطلوب لإتمام الطلب'
+                  ? l10n.addressRequired
                   : null,
-              decoration: _inputDecoration('مثال: دمشق - المزة - شارع الفيلات'),
+              decoration: _inputDecoration(l10n.addressHintExample),
             ),
             const SizedBox(height: 10),
             Container(
@@ -305,8 +318,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       Expanded(
                         child: Text(
                           _locationDetected
-                              ? 'تم التقاط موقعك: ${_lat.toStringAsFixed(5)}, ${_lng.toStringAsFixed(5)}'
-                              : 'الإحداثيات الحالية: ${_lat.toStringAsFixed(4)}, ${_lng.toStringAsFixed(4)}',
+                              ? l10n.locationCapturedCoords(
+                                  _lat.toStringAsFixed(5),
+                                  _lng.toStringAsFixed(5),
+                                )
+                              : l10n.currentCoordinates(
+                                  _lat.toStringAsFixed(4),
+                                  _lng.toStringAsFixed(4),
+                                ),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: _locationDetected
@@ -345,10 +364,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           : const Icon(Icons.my_location, size: 18),
                       label: Text(
                         _isFetchingLocation
-                            ? 'جاري تحديد موقعك...'
+                            ? l10n.detectingLocation
                             : _locationDetected
-                                ? 'تحديث موقعي الحالي (GPS)'
-                                : 'تحديد موقعي الحالي (GPS)',
+                                ? l10n.updateCurrentLocation
+                                : l10n.detectLocation,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -359,9 +378,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             const SizedBox(height: 18),
 
             // 3. طريقة الدفع
-            const Text(
-              'طريقة الدفع',
-              style: TextStyle(
+            Text(
+              l10n.paymentMethod,
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primaryDark,
@@ -380,7 +399,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     activeColor: AppColors.primary,
                     value: 'cash',
                     groupValue: _paymentMethod,
-                    title: const Text('دفع نقدي عند الاستلام'),
+                    title: Text(l10n.cashOnDelivery),
                     onChanged: (v) => setState(() => _paymentMethod = v!),
                   ),
                   const Divider(height: 1, color: AppColors.border),
@@ -388,7 +407,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     activeColor: AppColors.primary,
                     value: 'transfer',
                     groupValue: _paymentMethod,
-                    title: const Text('حوالة / دفع إلكتروني'),
+                    title: Text(l10n.bankTransfer),
                     onChanged: (v) => setState(() => _paymentMethod = v!),
                   ),
                 ],
@@ -399,8 +418,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               controller: _paymentInfoController,
               decoration: _inputDecoration(
                 _paymentMethod == 'cash'
-                    ? 'ملاحظات الدفع (اختياري)'
-                    : 'رقم العملية أو الحساب (اختياري)',
+                    ? l10n.paymentNotesOptional
+                    : l10n.transactionOrAccountOptional,
               ),
             ),
             const SizedBox(height: 24),
@@ -416,15 +435,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'المبلغ الإجمالي',
-                    style: TextStyle(
+                  Text(
+                    l10n.totalPrice,
+                    style: const TextStyle(
                       fontSize: 15,
                       color: AppColors.textSecondary,
                     ),
                   ),
                   Text(
-                    '${total.toStringAsFixed(0)} ل.س',
+                    '${total.toStringAsFixed(0)} ${l10n.currencySyp}',
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -456,9 +475,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           color: AppColors.card,
                         ),
                       )
-                    : const Text(
-                        'تأكيد طلب الاستعارة',
-                        style: TextStyle(
+                    : Text(
+                        l10n.confirmOrder,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),

@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../cart/presentation/providers/cart_provider.dart';
+import '../../../cart/presentation/screens/cart_screen.dart';
 import '../../data/models/book_model.dart';
 import '../providers/books_provider.dart';
 import '../widgets/book_card.dart';
-import '../../../cart/presentation/providers/cart_provider.dart';
-import '../../../cart/presentation/screens/cart_screen.dart';
-
 
 class BookDetailsScreen extends ConsumerStatefulWidget {
   final int bookId;
@@ -28,18 +28,20 @@ class _BookDetailsScreenState extends ConsumerState<BookDetailsScreen> {
     try {
       final isNowFav = await ref.read(toggleFavoriteProvider)(book);
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            isNowFav ? 'تمت الإضافة إلى المفضلة' : 'تمت الإزالة من المفضلة',
+            isNowFav ? l10n.addedToFavorites : l10n.removedFromFavorites,
           ),
           duration: const Duration(seconds: 2),
         ),
       );
     } catch (_) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر تحديث المفضلة')),
+        SnackBar(content: Text(l10n.failedUpdateFavorites)),
       );
     } finally {
       if (mounted) setState(() => _isFavoriteLoading = false);
@@ -48,6 +50,7 @@ class _BookDetailsScreenState extends ConsumerState<BookDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final bookAsync = ref.watch(bookDetailsProvider(widget.bookId));
 
@@ -65,11 +68,11 @@ class _BookDetailsScreenState extends ConsumerState<BookDetailsScreen> {
                 child: BackButton(color: AppColors.primaryDark),
               ),
               const Spacer(),
-              const Text('تعذر تحميل تفاصيل الكتاب'),
+              Text(l10n.failedLoadBookDetails),
               TextButton(
                 onPressed: () =>
                     ref.invalidate(bookDetailsProvider(widget.bookId)),
-                child: const Text('إعادة المحاولة'),
+                child: Text(l10n.retry),
               ),
               const Spacer(),
             ],
@@ -232,8 +235,8 @@ class _BookDetailsScreenState extends ConsumerState<BookDetailsScreen> {
                                   ),
                                   child: Text(
                                     book.isAvailable
-                                        ? 'متوفر: ${book.quantity} نسخ'
-                                        : 'غير متوفر حالياً',
+                                        ? l10n.availableCopies(book.quantity)
+                                        : l10n.outOfStock,
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -248,9 +251,9 @@ class _BookDetailsScreenState extends ConsumerState<BookDetailsScreen> {
                             const SizedBox(height: 20),
 
                             // نبذة عن الكتاب
-                            const Text(
-                              'نبذة عن الكتاب',
-                              style: TextStyle(
+                            Text(
+                              l10n.aboutBook,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
@@ -260,7 +263,7 @@ class _BookDetailsScreenState extends ConsumerState<BookDetailsScreen> {
                             Text(
                               book.description.isNotEmpty
                                   ? book.description
-                                  : 'لا يوجد وصف متاح لهذا الكتاب.',
+                                  : l10n.noBookDescription,
                               maxLines: _expandedDescription ? null : 4,
                               overflow: _expandedDescription
                                   ? TextOverflow.visible
@@ -282,8 +285,8 @@ class _BookDetailsScreenState extends ConsumerState<BookDetailsScreen> {
                                 ),
                                 child: Text(
                                   _expandedDescription
-                                      ? 'عرض أقل'
-                                      : 'عرض المزيد',
+                                      ? l10n.showLess
+                                      : l10n.showMore,
                                   style:
                                       const TextStyle(color: AppColors.primary),
                                 ),
@@ -314,15 +317,15 @@ class _BookDetailsScreenState extends ConsumerState<BookDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'السعر',
-                          style: TextStyle(
+                        Text(
+                          l10n.price,
+                          style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
                           ),
                         ),
                         Text(
-                          '${book.price.toStringAsFixed(0)} ل.س',
+                          '${book.price.toStringAsFixed(0)} ${l10n.currencySyp}',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -345,53 +348,59 @@ class _BookDetailsScreenState extends ConsumerState<BookDetailsScreen> {
                             ),
                             elevation: 0,
                           ),
-onPressed: book.isAvailable
-    ? () {
-        final added = ref.read(cartProvider.notifier).addBook(book);
-        final messenger = ScaffoldMessenger.of(context);
-        messenger.clearSnackBars();
+                          onPressed: book.isAvailable
+                              ? () {
+                                  final added = ref
+                                      .read(cartProvider.notifier)
+                                      .addBook(book);
+                                  final messenger =
+                                      ScaffoldMessenger.of(context);
+                                  messenger.clearSnackBars();
 
-        final controller = messenger.showSnackBar(
-          SnackBar(
-            duration: const Duration(seconds: 3),
-            behavior: SnackBarBehavior.floating,
-            content: Text(
-              added
-                  ? 'تمت إضافة "${book.title}" إلى السلة'
-                  : 'وصلت للحد الأقصى للكمية المتوفرة',
-            ),
-            action: added
-                ? SnackBarAction(
-                    label: 'عرض السلة',
-                    onPressed: () {
-                      messenger.hideCurrentSnackBar();
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const CartScreen(),
-                        ),
-                      );
-                    },
-                  )
-                : null,
-          ),
-        );
+                                  final controller = messenger.showSnackBar(
+                                    SnackBar(
+                                      duration: const Duration(seconds: 3),
+                                      behavior: SnackBarBehavior.floating,
+                                      content: Text(
+                                        added
+                                            ? l10n.addedBookToCart(book.title)
+                                            : l10n.maxAvailableQuantityReached,
+                                      ),
+                                      action: added
+                                          ? SnackBarAction(
+                                              label: l10n.viewCart,
+                                              onPressed: () {
+                                                messenger.hideCurrentSnackBar();
+                                                Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        const CartScreen(),
+                                                  ),
+                                                );
+                                              },
+                                            )
+                                          : null,
+                                    ),
+                                  );
 
-        // يضمن اختفاء الإشعار تلقائياً بعد 3 ثوانٍ حتى مع وجود زر action
-        var closed = false;
-        controller.closed.whenComplete(() => closed = true);
-        Future.delayed(const Duration(seconds: 3), () {
-          if (!closed) {
-            try {
-              controller.close();
-            } catch (_) {}
-          }
-        });
-      }
-    : null,
-                              
+                                  // يضمن اختفاء الإشعار تلقائياً بعد 3 ثوانٍ حتى مع وجود زر action
+                                  var closed = false;
+                                  controller.closed
+                                      .whenComplete(() => closed = true);
+                                  Future.delayed(const Duration(seconds: 3), () {
+                                    if (!closed) {
+                                      try {
+                                        controller.close();
+                                      } catch (_) {}
+                                    }
+                                  });
+                                }
+                              : null,
                           child: Text(
-                            book.isAvailable ? 'أضف إلى السلة' : 'غير متوفر',
+                            book.isAvailable
+                                ? l10n.addToCart
+                                : l10n.unavailable,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,

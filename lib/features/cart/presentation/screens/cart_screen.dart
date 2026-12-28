@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../books/presentation/widgets/book_card.dart';
 import '../providers/cart_provider.dart';
 import 'checkout_screen.dart';
@@ -11,6 +12,7 @@ class CartScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final items = ref.watch(cartProvider);
     final total = ref.watch(cartTotalProvider);
 
@@ -20,9 +22,9 @@ class CartScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primaryDark),
-        title: const Text(
-          'سلة الاستعارة',
-          style: TextStyle(
+        title: Text(
+          l10n.borrowCart,
+          style: const TextStyle(
             color: AppColors.primaryDark,
             fontWeight: FontWeight.w700,
           ),
@@ -31,41 +33,46 @@ class CartScreen extends ConsumerWidget {
           if (items.isNotEmpty)
             TextButton(
               onPressed: () => ref.read(cartProvider.notifier).clear(),
-              child: const Text(
-                'تفريغ',
-                style: TextStyle(color: AppColors.badgeDangerText),
+              child: Text(
+                l10n.clearCart,
+                style: const TextStyle(color: AppColors.badgeDangerText),
               ),
             ),
         ],
       ),
       body: items.isEmpty
-          ? const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.shopping_bag_outlined,
-                    size: 64,
-                    color: AppColors.inputBorder,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'السلة فارغة حالياً',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.shopping_bag_outlined,
+                      size: 64,
+                      color: AppColors.inputBorder,
                     ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'أضف الكتب التي ترغب باستعارتها لتظهر هنا',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.cartEmpty,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.cartEmptySubtitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             )
           : Column(
@@ -123,7 +130,7 @@ class CartScreen extends ConsumerWidget {
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
-                                        '${item.subtotal.toStringAsFixed(0)} ل.س',
+                                        '${item.subtotal.toStringAsFixed(0)} ${l10n.currencySyp}',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w700,
                                           color: AppColors.primaryDark,
@@ -200,15 +207,15 @@ class CartScreen extends ConsumerWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            'الإجمالي',
-                            style: TextStyle(
+                          Text(
+                            l10n.total,
+                            style: const TextStyle(
                               fontSize: 15,
                               color: AppColors.textSecondary,
                             ),
                           ),
                           Text(
-                            '${total.toStringAsFixed(0)} ل.س',
+                            '${total.toStringAsFixed(0)} ${l10n.currencySyp}',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -236,9 +243,9 @@ class CartScreen extends ConsumerWidget {
                               builder: (_) => const CheckoutScreen(),
                             ),
                           ),
-                          child: const Text(
-                            'متابعة إتمام الطلب',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.proceedToCheckout,
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),

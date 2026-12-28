@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../books/presentation/widgets/category_chip.dart';
 import '../../data/models/report_model.dart';
 import '../providers/report_provider.dart';
@@ -37,12 +38,14 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
   }
 
   Future<void> _pickDateRange() async {
+    final l10n = AppLocalizations.of(context)!;
+
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2024, 1, 1),
       lastDate: DateTime.now().add(const Duration(days: 365)),
       initialDateRange: DateTimeRange(start: _fromDate, end: _toDate),
-      helpText: 'اختر الفترة الزمنية للتقرير',
+      helpText: l10n.selectReportPeriod,
     );
 
     if (picked != null) {
@@ -55,6 +58,7 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final filter = ReportFilter(
       from: _formatDate(_fromDate),
       to: _formatDate(_toDate),
@@ -68,9 +72,9 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primaryDark),
-        title: const Text(
-          'تقرير الاستعارات',
-          style: TextStyle(
+        title: Text(
+          l10n.borrowingReport,
+          style: const TextStyle(
             color: AppColors.primaryDark,
             fontWeight: FontWeight.w700,
           ),
@@ -93,9 +97,9 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'الفترة الزمنية',
-                    style: TextStyle(
+                  Text(
+                    l10n.timePeriod,
+                    style: const TextStyle(
                       fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
@@ -124,7 +128,7 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'من ${filter.from}  إلى  ${filter.to}',
+                              '${l10n.from} ${filter.from}  ${l10n.to}  ${filter.to}',
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -132,9 +136,10 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
                               ),
                             ),
                           ),
-                          const Text(
-                            'تغيير',
-                            style: TextStyle(
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.change,
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
@@ -145,24 +150,25 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text(
-                        'التجميع حسب:',
-                        style: TextStyle(
+                      Text(
+                        l10n.groupBy,
+                        style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                         ),
                       ),
-                      const SizedBox(width: 10),
                       CategoryChip(
-                        label: 'شهري',
+                        label: l10n.monthly,
                         isSelected: _group == 'month',
                         onTap: () => setState(() => _group = 'month'),
                       ),
-                      const SizedBox(width: 8),
                       CategoryChip(
-                        label: 'يومي',
+                        label: l10n.daily,
                         isSelected: _group == 'day',
                         onTap: () => setState(() => _group = 'day'),
                       ),
@@ -191,11 +197,11 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
                       size: 36,
                     ),
                     const SizedBox(height: 8),
-                    const Text('تعذر تحميل بيانات التقرير'),
+                    Text(l10n.failedLoadReport),
                     TextButton(
                       onPressed: () =>
                           ref.invalidate(borrowerReportProvider(filter)),
-                      child: const Text('إعادة المحاولة'),
+                      child: Text(l10n.retry),
                     ),
                   ],
                 ),
@@ -213,7 +219,7 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
                       children: [
                         Expanded(
                           child: _KpiCard(
-                            title: 'عدد الطلبيات',
+                            title: l10n.ordersCount,
                             value: '${summary.ordersReport.total}',
                             icon: Icons.receipt_long_outlined,
                             accentColor: AppColors.primary,
@@ -222,7 +228,7 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: _KpiCard(
-                            title: 'الكتب المستعارة',
+                            title: l10n.borrowedBooks,
                             value: '${summary.borrowedBooksReport.total}',
                             icon: Icons.menu_book_outlined,
                             accentColor: AppColors.badgeSuccessText,
@@ -233,16 +239,17 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
                     const SizedBox(height: 18),
 
                     // تبديل عرض المخطط بين الطلبيات والكتب
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         CategoryChip(
-                          label: 'مخطط الطلبيات',
+                          label: l10n.ordersChart,
                           isSelected: _selectedChartTab == 0,
                           onTap: () => setState(() => _selectedChartTab = 0),
                         ),
-                        const SizedBox(width: 8),
                         CategoryChip(
-                          label: 'مخطط الكتب المستعارة',
+                          label: l10n.borrowedBooksChart,
                           isSelected: _selectedChartTab == 1,
                           onTap: () => setState(() => _selectedChartTab = 1),
                         ),
@@ -259,12 +266,12 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
                         border: Border.all(color: AppColors.border),
                       ),
                       child: activeReport.series.isEmpty
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 150,
                               child: Center(
                                 child: Text(
-                                  'لا توجد بيانات خلال الفترة المحددة',
-                                  style: TextStyle(
+                                  l10n.noDataInPeriod,
+                                  style: const TextStyle(
                                     color: AppColors.textSecondary,
                                   ),
                                 ),
@@ -281,9 +288,9 @@ class _BorrowerReportScreenState extends ConsumerState<BorrowerReportScreen> {
 
                     // جدول التفاصيل الرقمية تحت المخطط
                     if (activeReport.series.isNotEmpty) ...[
-                      const Text(
-                        'التفاصيل حسب الفترة',
-                        style: TextStyle(
+                      Text(
+                        l10n.detailsByPeriod,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.primaryDark,
@@ -387,13 +394,18 @@ class _KpiCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
+              const SizedBox(width: 4),
               Icon(icon, size: 18, color: accentColor),
             ],
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../providers/books_provider.dart';
 import '../widgets/book_card.dart';
 import '../widgets/category_chip.dart';
@@ -29,6 +30,7 @@ class _CategoryBooksScreenState extends ConsumerState<CategoryBooksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final categoriesAsync = ref.watch(categoriesProvider);
     final filter = BooksFilter(categoryId: _selectedCategoryId, page: _page);
@@ -39,9 +41,9 @@ class _CategoryBooksScreenState extends ConsumerState<CategoryBooksScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
-        title: const Text(
-          'التصنيفات',
-          style: TextStyle(
+        title: Text(
+          l10n.categories,
+          style: const TextStyle(
             color: AppColors.primaryDark,
             fontWeight: FontWeight.w700,
           ),
@@ -64,7 +66,7 @@ class _CategoryBooksScreenState extends ConsumerState<CategoryBooksScreen> {
                 itemBuilder: (_, index) {
                   if (index == 0) {
                     return CategoryChip(
-                      label: 'الكل',
+                      label: l10n.all,
                       isSelected: _selectedCategoryId == null,
                       onTap: () => setState(() {
                         _selectedCategoryId = null;
@@ -96,15 +98,15 @@ class _CategoryBooksScreenState extends ConsumerState<CategoryBooksScreen> {
               error: (_, __) => Center(
                 child: TextButton(
                   onPressed: () => ref.invalidate(booksProvider(filter)),
-                  child: const Text('حدث خطأ، اضغط لإعادة المحاولة'),
+                  child: Text(l10n.errorTapToRetry),
                 ),
               ),
               data: (paginated) {
                 if (paginated.items.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
-                      'لا توجد كتب ضمن هذا التصنيف',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      l10n.noBooksInCategory,
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   );
                 }
@@ -152,7 +154,7 @@ class _CategoryBooksScreenState extends ConsumerState<CategoryBooksScreen> {
                               onPressed: _page > 1
                                   ? () => setState(() => _page--)
                                   : null,
-                              child: const Text('السابق'),
+                              child: Text(l10n.previous),
                             ),
                             Padding(
                               padding:
@@ -163,7 +165,7 @@ class _CategoryBooksScreenState extends ConsumerState<CategoryBooksScreen> {
                               onPressed: paginated.hasMore
                                   ? () => setState(() => _page++)
                                   : null,
-                              child: const Text('التالي'),
+                              child: Text(l10n.next),
                             ),
                           ],
                         ),

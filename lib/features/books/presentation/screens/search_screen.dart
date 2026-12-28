@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../providers/books_provider.dart';
 import '../widgets/book_card.dart';
 import '../widgets/category_chip.dart';
@@ -39,6 +40,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final categoriesAsync = ref.watch(categoriesProvider);
     final filter = BooksFilter(
@@ -58,7 +60,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           autofocus: true,
           onChanged: _onSearchChanged,
           decoration: InputDecoration(
-            hintText: 'ابحث باسم الكتاب أو المؤلف...',
+            hintText: l10n.searchByTitleOrAuthor,
             hintStyle: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 14,
@@ -110,7 +112,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 itemBuilder: (_, index) {
                   if (index == 0) {
                     return CategoryChip(
-                      label: 'كل التصنيفات',
+                      label: l10n.allCategories,
                       isSelected: _selectedCategoryId == null,
                       onTap: () => setState(() => _selectedCategoryId = null),
                     );
@@ -133,15 +135,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               loading: () => const Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               ),
-              error: (_, __) => const Center(
-                child: Text('تعذر تنفيذ البحث، حاول مرة أخرى'),
+              error: (_, __) => Center(
+                child: Text(l10n.searchFailed),
               ),
               data: (paginated) {
                 if (paginated.items.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
-                      'لا توجد نتائج مطابقة لبحثك',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      l10n.noSearchResults,
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   );
                 }

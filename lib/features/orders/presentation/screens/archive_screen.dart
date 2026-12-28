@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../providers/orders_provider.dart';
 import '../widgets/order_status_badge.dart';
 import 'order_details_screen.dart';
@@ -9,8 +10,26 @@ import 'order_details_screen.dart';
 class ArchiveScreen extends ConsumerWidget {
   const ArchiveScreen({super.key});
 
+  String _localizedStatus(
+    AppLocalizations l10n,
+    String status,
+    String fallback,
+  ) {
+    switch (status) {
+      case 'preparing':
+        return l10n.preparing;
+      case 'shipped':
+        return l10n.shipped;
+      case 'received':
+        return l10n.received;
+      default:
+        return fallback;
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final archiveAsync = ref.watch(archiveOrdersProvider);
 
     return Scaffold(
@@ -19,9 +38,9 @@ class ArchiveScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         elevation: 0,
         iconTheme: const IconThemeData(color: AppColors.primaryDark),
-        title: const Text(
-          'أرشيف الاستعارات',
-          style: TextStyle(
+        title: Text(
+          l10n.borrowingArchive,
+          style: const TextStyle(
             color: AppColors.primaryDark,
             fontWeight: FontWeight.w700,
           ),
@@ -35,10 +54,10 @@ class ArchiveScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('تعذر تحميل الأرشيف'),
+              Text(l10n.failedLoadArchive),
               TextButton(
                 onPressed: () => ref.invalidate(archiveOrdersProvider),
-                child: const Text('إعادة المحاولة'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
@@ -49,18 +68,18 @@ class ArchiveScreen extends ConsumerWidget {
               color: AppColors.primary,
               onRefresh: () async => ref.invalidate(archiveOrdersProvider),
               child: ListView(
-                children: const [
-                  SizedBox(height: 120),
-                  Icon(
+                children: [
+                  const SizedBox(height: 120),
+                  const Icon(
                     Icons.inventory_2_outlined,
                     size: 60,
                     color: AppColors.inputBorder,
                   ),
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
                   Center(
                     child: Text(
-                      'لا توجد كتب مستعارة في الأرشيف بعد',
-                      style: TextStyle(
+                      l10n.noArchiveBooksYet,
+                      style: const TextStyle(
                         fontSize: 15,
                         color: AppColors.textSecondary,
                       ),
@@ -102,7 +121,7 @@ class ArchiveScreen extends ConsumerWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'طلب #${order.id}',
+                              '${l10n.orderLabel} #${order.id}',
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -111,14 +130,18 @@ class ArchiveScreen extends ConsumerWidget {
                             ),
                             OrderStatusBadge(
                               status: order.status,
-                              label: order.statusLabel,
+                              label: _localizedStatus(
+                                l10n,
+                                order.status,
+                                order.statusLabel,
+                              ),
                             ),
                           ],
                         ),
                         if (order.formattedCreatedAt.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
-                            'تاريخ الاستعارة: ${order.formattedCreatedAt}',
+                            '${l10n.borrowDate}: ${order.formattedCreatedAt}',
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
@@ -149,8 +172,9 @@ class ArchiveScreen extends ConsumerWidget {
                                     ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
-                                  'إرجاع: ${item.returnDate}',
+                                  '${l10n.returnDateLabel}: ${item.returnDate}',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppColors.textSecondary,
