@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../books/presentation/providers/books_provider.dart';
 import '../../../orders/data/models/order_model.dart';
 import '../../../orders/presentation/providers/orders_provider.dart';
@@ -23,17 +25,22 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     final pages = <Widget>[
-      _buildDashboardBody(),
+      _buildDashboardBody(l10n),
       const BooksManagementScreen(),
       const OwnerOrdersScreen(),
       const OwnerReportScreen(),
-      const Scaffold(
+      Scaffold(
         backgroundColor: AppColors.background,
         body: Center(
           child: Text(
-            'صفحة الحساب (تُربط مع شاشة البروفايل)',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+            l10n.ownerProfilePlaceholder,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 14,
+            ),
           ),
         ),
       ),
@@ -58,31 +65,31 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
             fontWeight: FontWeight.w700,
           ),
           unselectedLabelStyle: const TextStyle(fontSize: 12),
-          items: const [
+          items: [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'الرئيسية',
+              icon: const Icon(Icons.home_outlined),
+              activeIcon: const Icon(Icons.home),
+              label: l10n.home,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.menu_book_outlined),
-              activeIcon: Icon(Icons.menu_book),
-              label: 'الكتب',
+              icon: const Icon(Icons.menu_book_outlined),
+              activeIcon: const Icon(Icons.menu_book),
+              label: l10n.ownerTabBooks,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.receipt_long_outlined),
-              activeIcon: Icon(Icons.receipt_long),
-              label: 'الطلبات',
+              icon: const Icon(Icons.receipt_long_outlined),
+              activeIcon: const Icon(Icons.receipt_long),
+              label: l10n.ownerTabOrders,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.bar_chart_outlined),
-              activeIcon: Icon(Icons.bar_chart),
-              label: 'التقارير',
+              icon: const Icon(Icons.bar_chart_outlined),
+              activeIcon: const Icon(Icons.bar_chart),
+              label: l10n.reports,
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'حسابي',
+              icon: const Icon(Icons.person_outline),
+              activeIcon: const Icon(Icons.person),
+              label: l10n.ownerTabProfile,
             ),
           ],
         ),
@@ -90,9 +97,11 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
     );
   }
 
-  Widget _buildDashboardBody() {
+  Widget _buildDashboardBody(AppLocalizations l10n) {
     final ordersAsync = ref.watch(ordersProvider(const OrdersFilter()));
     final booksAsync = ref.watch(booksProvider(const BooksFilter()));
+    final locale = ref.watch(localeProvider);
+    final isArabic = locale.languageCode == 'ar';
 
     final String lowStockText = booksAsync.when(
       loading: () => '...',
@@ -107,18 +116,58 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'صاحب المكتبة',
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 2),
-            const Text(
-              'لوحة التحكم',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primaryDark,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.ownerRole,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.ownerDashboardTitle,
+                      style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                  ],
+                ),
+                InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () {
+                    ref.read(localeProvider.notifier).state = isArabic
+                        ? const Locale('en')
+                        : const Locale('ar');
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: AppColors.chipBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      isArabic ? 'EN' : 'ع',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 20),
             ordersAsync.when(
@@ -137,9 +186,9 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                 ),
                 child: Column(
                   children: [
-                    const Text(
-                      'تعذّر تحميل الطلبات حالياً',
-                      style: TextStyle(color: AppColors.badgeDangerText),
+                    Text(
+                      l10n.failedLoadOrders,
+                      style: const TextStyle(color: AppColors.badgeDangerText),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
@@ -147,7 +196,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                         ref.invalidate(ordersProvider);
                         ref.invalidate(booksProvider);
                       },
-                      child: const Text('إعادة المحاولة'),
+                      child: Text(l10n.retry),
                     ),
                   ],
                 ),
@@ -167,7 +216,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                       children: [
                         Expanded(
                           child: _buildStatCard(
-                            label: 'إجمالي الطلبات',
+                            label: l10n.ownerTotalOrders,
                             value: '${paginated.total}',
                             color: AppColors.primaryDark,
                           ),
@@ -175,7 +224,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _buildStatCard(
-                            label: 'طلبات جديدة',
+                            label: l10n.ownerNewOrders,
                             value: '$newOrders',
                             color: AppColors.badgePreparingText,
                           ),
@@ -187,7 +236,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                       children: [
                         Expanded(
                           child: _buildStatCard(
-                            label: 'غير مدفوعة',
+                            label: l10n.ownerUnpaidOrders,
                             value: '$unpaidOrders',
                             color: AppColors.badgeDangerText,
                           ),
@@ -195,7 +244,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _buildStatCard(
-                            label: 'كتب قليلة',
+                            label: l10n.ownerLowStockBooks,
                             value: lowStockText,
                             color: AppColors.badgeShippedText,
                           ),
@@ -206,9 +255,9 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'أحدث الطلبات',
-                          style: TextStyle(
+                        Text(
+                          l10n.ownerLatestOrders,
+                          style: const TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary,
@@ -216,18 +265,20 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                         ),
                         TextButton(
                           onPressed: () => setState(() => _currentIndex = 2),
-                          child: const Text('عرض الكل'),
+                          child: Text(l10n.viewAll),
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
                     if (latestOrders.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 20),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
                         child: Center(
                           child: Text(
-                            'لا توجد طلبات حالياً',
-                            style: TextStyle(color: AppColors.textSecondary),
+                            l10n.ownerNoOrders,
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
                       )
@@ -235,7 +286,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                       ...latestOrders.map(
                         (order) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: _buildOrderTile(order),
+                          child: _buildOrderTile(order, l10n),
                         ),
                       ),
                   ],
@@ -284,7 +335,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
     );
   }
 
-  Widget _buildOrderTile(OrderModel order) {
+  Widget _buildOrderTile(OrderModel order, AppLocalizations l10n) {
     Color statusBg = AppColors.badgePreparingBg;
     Color statusFg = AppColors.badgePreparingText;
     if (order.status == 'shipped') {
@@ -319,7 +370,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'طلب #${order.id}',
+                  '${l10n.orderLabel} #${order.id}',
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
@@ -328,7 +379,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${order.totalPrice.toStringAsFixed(0)} ل.س · ${order.paymentStatusLabel}',
+                  '${order.totalPrice.toStringAsFixed(0)} ${l10n.currencySyp} · ${order.isPaid ? l10n.paid : l10n.unpaid}',
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -343,7 +394,11 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                order.statusLabel,
+                order.status == 'shipped'
+                    ? l10n.shipped
+                    : (order.status == 'received'
+                          ? l10n.received
+                          : l10n.preparing),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,

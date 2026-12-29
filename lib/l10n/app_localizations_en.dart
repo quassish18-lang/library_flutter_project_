@@ -412,4 +412,160 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transactionOrAccountOptional =>
       'Transaction or account number (optional)';
+
+  @override
+  String get ownerRole => 'Library Owner';
+
+  @override
+  String get ownerDashboardTitle => 'Dashboard';
+
+  @override
+  String get ownerTabBooks => 'Books';
+
+  @override
+  String get ownerTabOrders => 'Orders';
+
+  @override
+  String get ownerTabProfile => 'Profile';
+
+  @override
+  String get ownerTotalOrders => 'Total Orders';
+
+  @override
+  String get ownerNewOrders => 'New Orders';
+
+  @override
+  String get ownerUnpaidOrders => 'Unpaid';
+
+  @override
+  String get ownerLowStockBooks => 'Low Stock';
+
+  @override
+  String get ownerLatestOrders => 'Latest Orders';
+
+  @override
+  String get ownerNoOrders => 'No orders yet';
+
+  @override
+  String get ownerProfilePlaceholder => 'Profile screen (to be connected)';
+
+  @override
+  String get ownerBooksManagement => 'Books Management';
+
+  @override
+  String get ownerDeleteBookTitle => 'Delete Book';
+
+  @override
+  String ownerDeleteBookConfirm(Object title) {
+    return 'Are you sure you want to delete \"$title\"?';
+  }
+
+  @override
+  String get ownerDelete => 'Delete';
+
+  @override
+  String get ownerBookDeleted => 'Book deleted successfully';
+
+  @override
+  String get ownerBookDeleteFailed => 'Failed to delete book';
+
+  @override
+  String get ownerNoMatchingBooks => 'No matching books';
+
+  @override
+  String get ownerStockOut => 'Out';
+
+  @override
+  String ownerStockLow(Object count) {
+    return 'Low ($count)';
+  }
+
+  @override
+  String ownerStockAvailable(Object count) {
+    return 'In stock ($count)';
+  }
+
+  @override
+  String get ownerEdit => 'Edit';
+
+  @override
+  String get ownerAddBookTitle => 'Add New Book';
+
+  @override
+  String get ownerEditBookTitle => 'Edit Book';
+
+  @override
+  String get ownerBookTitleLabel => 'Book Title';
+
+  @override
+  String get ownerBookTitleRequired => 'Title is required';
+
+  @override
+  String get ownerAuthorLabel => 'Author';
+
+  @override
+  String get ownerAuthorRequired => 'Author is required';
+
+  @override
+  String get ownerCategoryLabel => 'Category';
+
+  @override
+  String get ownerCategoryRequired => 'Please select a category';
+
+  @override
+  String get ownerValidIntRequired => 'Enter a valid integer';
+
+  @override
+  String get ownerValidPriceRequired => 'Enter a valid price';
+
+  @override
+  String get ownerDescriptionLabel => 'Description';
+
+  @override
+  String get ownerDescriptionRequired => 'Description is required';
+
+  @override
+  String get ownerSaveChanges => 'Save Changes';
+
+  @override
+  String get ownerAddBookBtn => 'Add Book';
+
+  @override
+  String get ownerBookAdded => 'Book added successfully';
+
+  @override
+  String get ownerBookUpdated => 'Book updated successfully';
+
+  @override
+  String get ownerBookAddFailed => 'Failed to add book';
+
+  @override
+  String get ownerBookUpdateFailed => 'Failed to update book';
+
+  @override
+  String get ownerOrdersTitle => 'Owner Orders';
+
+  @override
+  String get ownerRequestedBooks => 'Requested Books';
+
+  @override
+  String get ownerMarkShippedBtn => 'Change status to: Shipped';
+
+  @override
+  String get ownerShippedSuccess => 'Status updated to: Shipped';
+
+  @override
+  String get ownerMarkPaidBtn => 'Change payment to: Paid';
+
+  @override
+  String get ownerMarkUnpaidBtn => 'Change payment to: Unpaid';
+
+  @override
+  String get ownerPaidSuccess => 'Payment updated to: Paid';
+
+  @override
+  String get ownerUnpaidSuccess => 'Payment updated to: Unpaid';
+
+  @override
+  String get ownerPaymentUpdateFailed => 'Failed to update payment status';
 }

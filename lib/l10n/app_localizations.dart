@@ -853,6 +853,306 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رقم العملية أو الحساب (اختياري)'**
   String get transactionOrAccountOptional;
+
+  /// No description provided for @ownerRole.
+  ///
+  /// In ar, this message translates to:
+  /// **'صاحب المكتبة'**
+  String get ownerRole;
+
+  /// No description provided for @ownerDashboardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة التحكم'**
+  String get ownerDashboardTitle;
+
+  /// No description provided for @ownerTabBooks.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكتب'**
+  String get ownerTabBooks;
+
+  /// No description provided for @ownerTabOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get ownerTabOrders;
+
+  /// No description provided for @ownerTabProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get ownerTabProfile;
+
+  /// No description provided for @ownerTotalOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الطلبات'**
+  String get ownerTotalOrders;
+
+  /// No description provided for @ownerNewOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات جديدة'**
+  String get ownerNewOrders;
+
+  /// No description provided for @ownerUnpaidOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مدفوعة'**
+  String get ownerUnpaidOrders;
+
+  /// No description provided for @ownerLowStockBooks.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتب قليلة'**
+  String get ownerLowStockBooks;
+
+  /// No description provided for @ownerLatestOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحدث الطلبات'**
+  String get ownerLatestOrders;
+
+  /// No description provided for @ownerNoOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات حالياً'**
+  String get ownerNoOrders;
+
+  /// No description provided for @ownerProfilePlaceholder.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة الحساب (تُربط مع شاشة البروفايل)'**
+  String get ownerProfilePlaceholder;
+
+  /// No description provided for @ownerBooksManagement.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الكتب'**
+  String get ownerBooksManagement;
+
+  /// No description provided for @ownerDeleteBookTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الكتاب'**
+  String get ownerDeleteBookTitle;
+
+  /// No description provided for @ownerDeleteBookConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف \"{title}\"؟'**
+  String ownerDeleteBookConfirm(Object title);
+
+  /// No description provided for @ownerDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get ownerDelete;
+
+  /// No description provided for @ownerBookDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الكتاب بنجاح'**
+  String get ownerBookDeleted;
+
+  /// No description provided for @ownerBookDeleteFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حذف الكتاب'**
+  String get ownerBookDeleteFailed;
+
+  /// No description provided for @ownerNoMatchingBooks.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد كتب مطابقة'**
+  String get ownerNoMatchingBooks;
+
+  /// No description provided for @ownerStockOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد'**
+  String get ownerStockOut;
+
+  /// No description provided for @ownerStockLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'قليل ({count})'**
+  String ownerStockLow(Object count);
+
+  /// No description provided for @ownerStockAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوفر ({count})'**
+  String ownerStockAvailable(Object count);
+
+  /// No description provided for @ownerEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get ownerEdit;
+
+  /// No description provided for @ownerAddBookTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة كتاب جديد'**
+  String get ownerAddBookTitle;
+
+  /// No description provided for @ownerEditBookTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل كتاب'**
+  String get ownerEditBookTitle;
+
+  /// No description provided for @ownerBookTitleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الكتاب'**
+  String get ownerBookTitleLabel;
+
+  /// No description provided for @ownerBookTitleRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان مطلوب'**
+  String get ownerBookTitleRequired;
+
+  /// No description provided for @ownerAuthorLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤلف'**
+  String get ownerAuthorLabel;
+
+  /// No description provided for @ownerAuthorRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المؤلف مطلوب'**
+  String get ownerAuthorRequired;
+
+  /// No description provided for @ownerCategoryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيف'**
+  String get ownerCategoryLabel;
+
+  /// No description provided for @ownerCategoryRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر تصنيفاً'**
+  String get ownerCategoryRequired;
+
+  /// No description provided for @ownerValidIntRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقماً صحيحاً'**
+  String get ownerValidIntRequired;
+
+  /// No description provided for @ownerValidPriceRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعراً صحيحاً'**
+  String get ownerValidPriceRequired;
+
+  /// No description provided for @ownerDescriptionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف'**
+  String get ownerDescriptionLabel;
+
+  /// No description provided for @ownerDescriptionRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف مطلوب'**
+  String get ownerDescriptionRequired;
+
+  /// No description provided for @ownerSaveChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get ownerSaveChanges;
+
+  /// No description provided for @ownerAddBookBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة الكتاب'**
+  String get ownerAddBookBtn;
+
+  /// No description provided for @ownerBookAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة الكتاب بنجاح'**
+  String get ownerBookAdded;
+
+  /// No description provided for @ownerBookUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعديل الكتاب بنجاح'**
+  String get ownerBookUpdated;
+
+  /// No description provided for @ownerBookAddFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت إضافة الكتاب'**
+  String get ownerBookAddFailed;
+
+  /// No description provided for @ownerBookUpdateFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تعديل الكتاب'**
+  String get ownerBookUpdateFailed;
+
+  /// No description provided for @ownerOrdersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات المالك'**
+  String get ownerOrdersTitle;
+
+  /// No description provided for @ownerRequestedBooks.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكتب المطلوبة'**
+  String get ownerRequestedBooks;
+
+  /// No description provided for @ownerMarkShippedBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الحالة إلى: تم الإرسال'**
+  String get ownerMarkShippedBtn;
+
+  /// No description provided for @ownerShippedSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الحالة إلى: تم الإرسال'**
+  String get ownerShippedSuccess;
+
+  /// No description provided for @ownerMarkPaidBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الدفع إلى: مدفوع'**
+  String get ownerMarkPaidBtn;
+
+  /// No description provided for @ownerMarkUnpaidBtn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الدفع إلى: غير مدفوع'**
+  String get ownerMarkUnpaidBtn;
+
+  /// No description provided for @ownerPaidSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الدفع إلى: مدفوع'**
+  String get ownerPaidSuccess;
+
+  /// No description provided for @ownerUnpaidSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الدفع إلى: غير مدفوع'**
+  String get ownerUnpaidSuccess;
+
+  /// No description provided for @ownerPaymentUpdateFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحديث حالة الدفع'**
+  String get ownerPaymentUpdateFailed;
 }
 
 class _AppLocalizationsDelegate

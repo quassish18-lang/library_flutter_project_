@@ -407,4 +407,160 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionOrAccountOptional => 'رقم العملية أو الحساب (اختياري)';
+
+  @override
+  String get ownerRole => 'صاحب المكتبة';
+
+  @override
+  String get ownerDashboardTitle => 'لوحة التحكم';
+
+  @override
+  String get ownerTabBooks => 'الكتب';
+
+  @override
+  String get ownerTabOrders => 'الطلبات';
+
+  @override
+  String get ownerTabProfile => 'حسابي';
+
+  @override
+  String get ownerTotalOrders => 'إجمالي الطلبات';
+
+  @override
+  String get ownerNewOrders => 'طلبات جديدة';
+
+  @override
+  String get ownerUnpaidOrders => 'غير مدفوعة';
+
+  @override
+  String get ownerLowStockBooks => 'كتب قليلة';
+
+  @override
+  String get ownerLatestOrders => 'أحدث الطلبات';
+
+  @override
+  String get ownerNoOrders => 'لا توجد طلبات حالياً';
+
+  @override
+  String get ownerProfilePlaceholder => 'صفحة الحساب (تُربط مع شاشة البروفايل)';
+
+  @override
+  String get ownerBooksManagement => 'إدارة الكتب';
+
+  @override
+  String get ownerDeleteBookTitle => 'حذف الكتاب';
+
+  @override
+  String ownerDeleteBookConfirm(Object title) {
+    return 'هل أنت متأكد من حذف \"$title\"؟';
+  }
+
+  @override
+  String get ownerDelete => 'حذف';
+
+  @override
+  String get ownerBookDeleted => 'تم حذف الكتاب بنجاح';
+
+  @override
+  String get ownerBookDeleteFailed => 'تعذّر حذف الكتاب';
+
+  @override
+  String get ownerNoMatchingBooks => 'لا توجد كتب مطابقة';
+
+  @override
+  String get ownerStockOut => 'نفد';
+
+  @override
+  String ownerStockLow(Object count) {
+    return 'قليل ($count)';
+  }
+
+  @override
+  String ownerStockAvailable(Object count) {
+    return 'متوفر ($count)';
+  }
+
+  @override
+  String get ownerEdit => 'تعديل';
+
+  @override
+  String get ownerAddBookTitle => 'إضافة كتاب جديد';
+
+  @override
+  String get ownerEditBookTitle => 'تعديل كتاب';
+
+  @override
+  String get ownerBookTitleLabel => 'عنوان الكتاب';
+
+  @override
+  String get ownerBookTitleRequired => 'العنوان مطلوب';
+
+  @override
+  String get ownerAuthorLabel => 'المؤلف';
+
+  @override
+  String get ownerAuthorRequired => 'اسم المؤلف مطلوب';
+
+  @override
+  String get ownerCategoryLabel => 'التصنيف';
+
+  @override
+  String get ownerCategoryRequired => 'اختر تصنيفاً';
+
+  @override
+  String get ownerValidIntRequired => 'أدخل رقماً صحيحاً';
+
+  @override
+  String get ownerValidPriceRequired => 'أدخل سعراً صحيحاً';
+
+  @override
+  String get ownerDescriptionLabel => 'الوصف';
+
+  @override
+  String get ownerDescriptionRequired => 'الوصف مطلوب';
+
+  @override
+  String get ownerSaveChanges => 'حفظ التعديلات';
+
+  @override
+  String get ownerAddBookBtn => 'إضافة الكتاب';
+
+  @override
+  String get ownerBookAdded => 'تمت إضافة الكتاب بنجاح';
+
+  @override
+  String get ownerBookUpdated => 'تم تعديل الكتاب بنجاح';
+
+  @override
+  String get ownerBookAddFailed => 'تعذّرت إضافة الكتاب';
+
+  @override
+  String get ownerBookUpdateFailed => 'تعذّر تعديل الكتاب';
+
+  @override
+  String get ownerOrdersTitle => 'طلبات المالك';
+
+  @override
+  String get ownerRequestedBooks => 'الكتب المطلوبة';
+
+  @override
+  String get ownerMarkShippedBtn => 'تغيير الحالة إلى: تم الإرسال';
+
+  @override
+  String get ownerShippedSuccess => 'تم تحديث الحالة إلى: تم الإرسال';
+
+  @override
+  String get ownerMarkPaidBtn => 'تغيير الدفع إلى: مدفوع';
+
+  @override
+  String get ownerMarkUnpaidBtn => 'تغيير الدفع إلى: غير مدفوع';
+
+  @override
+  String get ownerPaidSuccess => 'تم تحديث الدفع إلى: مدفوع';
+
+  @override
+  String get ownerUnpaidSuccess => 'تم تحديث الدفع إلى: غير مدفوع';
+
+  @override
+  String get ownerPaymentUpdateFailed => 'تعذّر تحديث حالة الدفع';
 }

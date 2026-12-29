@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../orders/data/models/order_model.dart';
 import '../../../orders/presentation/providers/orders_provider.dart';
 import 'owner_order_details_screen.dart';
@@ -13,17 +15,18 @@ class OwnerOrdersScreen extends ConsumerStatefulWidget {
 }
 
 class _OwnerOrdersScreenState extends ConsumerState<OwnerOrdersScreen> {
-  String? _selectedStatus; // null = الكل
-
-  final _filters = const [
-    {'label': 'الكل', 'value': null},
-    {'label': 'قيد التحضير', 'value': 'preparing'},
-    {'label': 'تم الإرسال', 'value': 'shipped'},
-    {'label': 'مستلمة', 'value': 'received'},
-  ];
+  String? _selectedStatus; // null = All
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final filters = [
+      {'label': l10n.all, 'value': null},
+      {'label': l10n.preparing, 'value': 'preparing'},
+      {'label': l10n.shipped, 'value': 'shipped'},
+      {'label': l10n.received, 'value': 'received'},
+    ];
+
     final ordersAsync = ref.watch(
       ordersProvider(OrdersFilter(status: _selectedStatus)),
     );
@@ -34,23 +37,22 @@ class _OwnerOrdersScreenState extends ConsumerState<OwnerOrdersScreen> {
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.primaryDark,
         elevation: 0,
-        title: const Text(
-          'طلبات المالك',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          l10n.ownerOrdersTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
       body: Column(
         children: [
-          // شريط فلاتر الحالة
           SizedBox(
             height: 48,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: _filters.length,
+              itemCount: filters.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
-                final filter = _filters[index];
+                final filter = filters[index];
                 final isSelected = _selectedStatus == filter['value'];
 
                 return ChoiceChip(
@@ -75,8 +77,6 @@ class _OwnerOrdersScreenState extends ConsumerState<OwnerOrdersScreen> {
             ),
           ),
           const SizedBox(height: 12),
-
-          // قائمة الطلبات
           Expanded(
             child: ordersAsync.when(
               loading: () => const Center(
@@ -86,14 +86,14 @@ class _OwnerOrdersScreenState extends ConsumerState<OwnerOrdersScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'تعذّر تحميل الطلبات حالياً',
-                      style: TextStyle(color: AppColors.badgeDangerText),
+                    Text(
+                      l10n.failedLoadOrders,
+                      style: const TextStyle(color: AppColors.badgeDangerText),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: () => ref.invalidate(ordersProvider),
-                      child: const Text('إعادة المحاولة'),
+                      child: Text(l10n.retry),
                     ),
                   ],
                 ),
@@ -101,10 +101,10 @@ class _OwnerOrdersScreenState extends ConsumerState<OwnerOrdersScreen> {
               data: (paginated) {
                 final orders = paginated.items;
                 if (orders.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
-                      'لا توجد طلبات ضمن هذا التصنيف',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      l10n.noOrdersInStatus,
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   );
                 }
@@ -114,7 +114,7 @@ class _OwnerOrdersScreenState extends ConsumerState<OwnerOrdersScreen> {
                   itemCount: orders.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
-                    return _buildOrderCard(orders[index]);
+                    return _buildOrderCard(orders[index], l10n);
                   },
                 );
               },
@@ -125,21 +125,24 @@ class _OwnerOrdersScreenState extends ConsumerState<OwnerOrdersScreen> {
     );
   }
 
-  Widget _buildOrderCard(OrderModel order) {
+  Widget _buildOrderCard(OrderModel order, AppLocalizations l10n) {
     Color statusBg = AppColors.badgePreparingBg;
     Color statusFg = AppColors.badgePreparingText;
+    String statusText = l10n.preparing;
     if (order.status == 'shipped') {
       statusBg = AppColors.badgeShippedBg;
       statusFg = AppColors.badgeShippedText;
+      statusText = l10n.shipped;
     } else if (order.status == 'received') {
       statusBg = AppColors.badgeSuccessBg;
       statusFg = AppColors.badgeSuccessText;
+      statusText = l10n.received;
     }
 
     final int count = order.totalBooksCount;
     final String booksLabel = count == 1
-        ? 'كتاب'
-        : (count == 2 ? 'كتابان' : '$count كتب');
+        ? l10n.oneBook
+        : '$count ${l10n.booksWord}';
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -165,14 +168,14 @@ class _OwnerOrdersScreenState extends ConsumerState<OwnerOrdersScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'طلب #${order.id}',
+                  '${l10n.orderLabel} #${order.id}',
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                _buildBadge(order.statusLabel, statusBg, statusFg),
+                _buildBadge(statusText, statusBg, statusFg),
               ],
             ),
             const SizedBox(height: 8),
@@ -180,14 +183,14 @@ class _OwnerOrdersScreenState extends ConsumerState<OwnerOrdersScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '$booksLabel · ${order.totalPrice.toStringAsFixed(0)} ل.س',
+                  '$booksLabel · ${order.totalPrice.toStringAsFixed(0)} ${l10n.currencySyp}',
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
                   ),
                 ),
                 _buildBadge(
-                  order.paymentStatusLabel,
+                  order.isPaid ? l10n.paid : l10n.unpaid,
                   order.isPaid
                       ? AppColors.badgeSuccessBg
                       : AppColors.badgeDangerBg,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../books/data/models/book_model.dart';
 import '../../../books/presentation/providers/books_provider.dart';
 import '../providers/owner_provider.dart';
@@ -25,30 +26,30 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
     super.dispose();
   }
 
-  Future<void> _confirmDelete(BookModel book) async {
+  Future<void> _confirmDelete(BookModel book, AppLocalizations l10n) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.card,
-        title: const Text(
-          'حذف الكتاب',
-          style: TextStyle(color: AppColors.textPrimary),
+        title: Text(
+          l10n.ownerDeleteBookTitle,
+          style: const TextStyle(color: AppColors.textPrimary),
         ),
         content: Text(
-          'هل أنت متأكد من حذف "${book.title}"؟',
+          l10n.ownerDeleteBookConfirm(book.title),
           style: const TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('إلغاء'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.badgeDangerText,
             ),
-            child: const Text('حذف'),
+            child: Text(l10n.ownerDelete),
           ),
         ],
       ),
@@ -62,17 +63,18 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('تم حذف الكتاب بنجاح')));
+      ).showSnackBar(SnackBar(content: Text(l10n.ownerBookDeleted)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('تعذّر حذف الكتاب')));
+      ).showSnackBar(SnackBar(content: Text(l10n.ownerBookDeleteFailed)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final booksAsync = ref.watch(
       booksProvider(
         BooksFilter(query: _searchQuery.isEmpty ? null : _searchQuery),
@@ -85,9 +87,9 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.primaryDark,
         elevation: 0,
-        title: const Text(
-          'إدارة الكتب',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          l10n.ownerBooksManagement,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
       floatingActionButton: FloatingActionButton(
@@ -109,7 +111,7 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
               controller: _searchController,
               onChanged: (value) => setState(() => _searchQuery = value.trim()),
               decoration: InputDecoration(
-                hintText: 'ابحث باسم الكتاب أو المؤلف...',
+                hintText: l10n.searchByTitleOrAuthor,
                 prefixIcon: const Icon(
                   Icons.search,
                   color: AppColors.textSecondary,
@@ -141,14 +143,14 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'تعذّر تحميل الكتب حالياً',
-                      style: TextStyle(color: AppColors.badgeDangerText),
+                    Text(
+                      l10n.failedLoadBooks,
+                      style: const TextStyle(color: AppColors.badgeDangerText),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: () => ref.invalidate(booksProvider),
-                      child: const Text('إعادة المحاولة'),
+                      child: Text(l10n.retry),
                     ),
                   ],
                 ),
@@ -156,10 +158,10 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
               data: (paginated) {
                 final books = paginated.items;
                 if (books.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Text(
-                      'لا توجد كتب مطابقة',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      l10n.ownerNoMatchingBooks,
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   );
                 }
@@ -168,7 +170,8 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 80),
                   itemCount: books.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, index) => _buildBookCard(books[index]),
+                  itemBuilder: (context, index) =>
+                      _buildBookCard(books[index], l10n),
                 );
               },
             ),
@@ -178,21 +181,21 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
     );
   }
 
-  Widget _buildBookCard(BookModel book) {
+  Widget _buildBookCard(BookModel book, AppLocalizations l10n) {
     final String stockLabel;
     final Color stockBg;
     final Color stockFg;
 
     if (book.quantity <= 0) {
-      stockLabel = 'نفد';
+      stockLabel = l10n.ownerStockOut;
       stockBg = AppColors.badgeDangerBg;
       stockFg = AppColors.badgeDangerText;
     } else if (book.quantity <= 3) {
-      stockLabel = 'قليل (${book.quantity})';
+      stockLabel = l10n.ownerStockLow(book.quantity);
       stockBg = AppColors.badgePreparingBg;
       stockFg = AppColors.badgePreparingText;
     } else {
-      stockLabel = 'متوفر (${book.quantity})';
+      stockLabel = l10n.ownerStockAvailable(book.quantity);
       stockBg = AppColors.badgeSuccessBg;
       stockFg = AppColors.badgeSuccessText;
     }
@@ -220,7 +223,7 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${book.author} · ${book.price.toStringAsFixed(0)} ل.س',
+                  '${book.author} · ${book.price.toStringAsFixed(0)} ${l10n.currencySyp}',
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -249,7 +252,7 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'تعديل',
+            tooltip: l10n.ownerEdit,
             onPressed: () {
               Navigator.push(
                 context,
@@ -261,8 +264,8 @@ class _BooksManagementScreenState extends ConsumerState<BooksManagementScreen> {
             icon: const Icon(Icons.edit_outlined, color: AppColors.primaryDark),
           ),
           IconButton(
-            tooltip: 'حذف',
-            onPressed: () => _confirmDelete(book),
+            tooltip: l10n.ownerDelete,
+            onPressed: () => _confirmDelete(book, l10n),
             icon: const Icon(
               Icons.delete_outline,
               color: AppColors.badgeDangerText,

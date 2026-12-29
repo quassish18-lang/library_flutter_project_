@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../books/data/models/book_model.dart';
 import '../../../books/presentation/providers/books_provider.dart';
 import '../providers/owner_provider.dart';
@@ -57,12 +59,12 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
     super.dispose();
   }
 
-  Future<void> _saveBook() async {
+  Future<void> _saveBook(AppLocalizations l10n) async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedCategoryId == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('اختر تصنيف الكتاب')));
+      ).showSnackBar(SnackBar(content: Text(l10n.ownerCategoryRequired)));
       return;
     }
 
@@ -102,7 +104,7 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _isEditing ? 'تم تعديل الكتاب بنجاح' : 'تمت إضافة الكتاب بنجاح',
+            _isEditing ? l10n.ownerBookUpdated : l10n.ownerBookAdded,
           ),
         ),
       );
@@ -112,7 +114,7 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _isEditing ? 'تعذّر تعديل الكتاب' : 'تعذّرت إضافة الكتاب',
+            _isEditing ? l10n.ownerBookUpdateFailed : l10n.ownerBookAddFailed,
           ),
         ),
       );
@@ -123,6 +125,8 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = ref.watch(localeProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
 
     return Scaffold(
@@ -132,7 +136,7 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
         foregroundColor: AppColors.primaryDark,
         elevation: 0,
         title: Text(
-          _isEditing ? 'تعديل كتاب' : 'إضافة كتاب جديد',
+          _isEditing ? l10n.ownerEditBookTitle : l10n.ownerAddBookTitle,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
@@ -145,16 +149,18 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
             children: [
               _buildTextField(
                 controller: _titleController,
-                label: 'عنوان الكتاب',
-                validator: (v) =>
-                    v == null || v.trim().isEmpty ? 'العنوان مطلوب' : null,
+                label: l10n.ownerBookTitleLabel,
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? l10n.ownerBookTitleRequired
+                    : null,
               ),
               const SizedBox(height: 12),
               _buildTextField(
                 controller: _authorController,
-                label: 'المؤلف',
-                validator: (v) =>
-                    v == null || v.trim().isEmpty ? 'اسم المؤلف مطلوب' : null,
+                label: l10n.ownerAuthorLabel,
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? l10n.ownerAuthorRequired
+                    : null,
               ),
               const SizedBox(height: 12),
               categoriesAsync.when(
@@ -164,9 +170,9 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
                     child: CircularProgressIndicator(color: AppColors.primary),
                   ),
                 ),
-                error: (_, __) => const Text(
-                  'تعذّر تحميل التصنيفات',
-                  style: TextStyle(color: AppColors.badgeDangerText),
+                error: (_, __) => Text(
+                  l10n.failedLoadCategories,
+                  style: const TextStyle(color: AppColors.badgeDangerText),
                 ),
                 data: (categories) {
                   final validIds = categories.map((c) => c.id).toSet();
@@ -176,19 +182,20 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
 
                   return DropdownButtonFormField<int>(
                     value: initialValue,
-                    decoration: _inputDecoration('التصنيف'),
+                    decoration: _inputDecoration(l10n.ownerCategoryLabel),
                     items: categories
                         .map(
                           (cat) => DropdownMenuItem<int>(
                             value: cat.id,
-                            child: Text(cat.localizedName('ar')),
+                            child: Text(cat.localizedName(locale.languageCode)),
                           ),
                         )
                         .toList(),
                     onChanged: (value) {
                       setState(() => _selectedCategoryId = value);
                     },
-                    validator: (v) => v == null ? 'اختر تصنيفاً' : null,
+                    validator: (v) =>
+                        v == null ? l10n.ownerCategoryRequired : null,
                   );
                 },
               ),
@@ -198,12 +205,12 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
                   Expanded(
                     child: _buildTextField(
                       controller: _quantityController,
-                      label: 'الكمية',
+                      label: l10n.quantity,
                       keyboardType: TextInputType.number,
                       validator: (v) {
                         final parsed = int.tryParse(v?.trim() ?? '');
                         if (parsed == null || parsed < 0) {
-                          return 'أدخل رقماً صحيحاً';
+                          return l10n.ownerValidIntRequired;
                         }
                         return null;
                       },
@@ -213,14 +220,14 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
                   Expanded(
                     child: _buildTextField(
                       controller: _priceController,
-                      label: 'السعر (ل.س)',
+                      label: '${l10n.price} (${l10n.currencySyp})',
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       validator: (v) {
                         final parsed = double.tryParse(v?.trim() ?? '');
                         if (parsed == null || parsed <= 0) {
-                          return 'أدخل سعراً صحيحاً';
+                          return l10n.ownerValidPriceRequired;
                         }
                         return null;
                       },
@@ -231,14 +238,15 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
               const SizedBox(height: 12),
               _buildTextField(
                 controller: _descriptionController,
-                label: 'الوصف',
+                label: l10n.ownerDescriptionLabel,
                 maxLines: 4,
-                validator: (v) =>
-                    v == null || v.trim().isEmpty ? 'الوصف مطلوب' : null,
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? l10n.ownerDescriptionRequired
+                    : null,
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: _isSaving ? null : _saveBook,
+                onPressed: _isSaving ? null : () => _saveBook(l10n),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.card,
@@ -257,7 +265,9 @@ class _AddEditBookScreenState extends ConsumerState<AddEditBookScreen> {
                         ),
                       )
                     : Text(
-                        _isEditing ? 'حفظ التعديلات' : 'إضافة الكتاب',
+                        _isEditing
+                            ? l10n.ownerSaveChanges
+                            : l10n.ownerAddBookBtn,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,

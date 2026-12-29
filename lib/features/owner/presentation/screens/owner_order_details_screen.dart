@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../orders/data/models/order_model.dart';
 import '../../../orders/presentation/providers/orders_provider.dart';
 import '../providers/owner_provider.dart';
@@ -13,6 +14,7 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final orderAsync = ref.watch(orderDetailsProvider(orderId));
 
     return Scaffold(
@@ -22,7 +24,7 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
         foregroundColor: AppColors.primaryDark,
         elevation: 0,
         title: Text(
-          'تفاصيل الطلب #$orderId',
+          '${l10n.orderDetails} #$orderId',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
@@ -34,32 +36,40 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'تعذّر تحميل تفاصيل الطلب',
-                style: TextStyle(color: AppColors.badgeDangerText),
+              Text(
+                l10n.failedLoadOrderDetails,
+                style: const TextStyle(color: AppColors.badgeDangerText),
               ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => ref.invalidate(orderDetailsProvider(orderId)),
-                child: const Text('إعادة المحاولة'),
+                child: Text(l10n.retry),
               ),
             ],
           ),
         ),
-        data: (order) => _buildContent(context, ref, order),
+        data: (order) => _buildContent(context, ref, order, l10n),
       ),
     );
   }
 
-  Widget _buildContent(BuildContext context, WidgetRef ref, OrderModel order) {
+  Widget _buildContent(
+    BuildContext context,
+    WidgetRef ref,
+    OrderModel order,
+    AppLocalizations l10n,
+  ) {
     Color statusBg = AppColors.badgePreparingBg;
     Color statusFg = AppColors.badgePreparingText;
+    String statusText = l10n.preparing;
     if (order.status == 'shipped') {
       statusBg = AppColors.badgeShippedBg;
       statusFg = AppColors.badgeShippedText;
+      statusText = l10n.shipped;
     } else if (order.status == 'received') {
       statusBg = AppColors.badgeSuccessBg;
       statusFg = AppColors.badgeSuccessText;
+      statusText = l10n.received;
     }
 
     return SingleChildScrollView(
@@ -67,7 +77,6 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // بطاقة ملخص الحالة والدفع
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -81,9 +90,9 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildBadge(order.statusLabel, statusBg, statusFg),
+                    _buildBadge(statusText, statusBg, statusFg),
                     _buildBadge(
-                      order.paymentStatusLabel,
+                      order.isPaid ? l10n.paid : l10n.unpaid,
                       order.isPaid
                           ? AppColors.badgeSuccessBg
                           : AppColors.badgeDangerBg,
@@ -94,20 +103,18 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildInfoRow('التاريخ', order.formattedCreatedAt),
-                _buildInfoRow('العنوان', order.address),
-                _buildInfoRow('طريقة الدفع', order.paymentMethodLabel),
+                _buildInfoRow(l10n.orderDate, order.formattedCreatedAt),
+                _buildInfoRow(l10n.address, order.address),
+                _buildInfoRow(l10n.paymentMethod, order.paymentMethodLabel),
                 if (order.paymentInfo != null && order.paymentInfo!.isNotEmpty)
-                  _buildInfoRow('معلومات الدفع', order.paymentInfo!),
+                  _buildInfoRow(l10n.paymentInfo, order.paymentInfo!),
               ],
             ),
           ),
           const SizedBox(height: 20),
-
-          // قائمة الكتب داخل الطلب
-          const Text(
-            'الكتب المطلوبة',
-            style: TextStyle(
+          Text(
+            l10n.ownerRequestedBooks,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -117,12 +124,10 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
           ...order.items.map(
             (item) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: _buildItemCard(item),
+              child: _buildItemCard(item, l10n),
             ),
           ),
           const SizedBox(height: 8),
-
-          // المجموع الكلي
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -133,16 +138,16 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'الإجمالي',
-                  style: TextStyle(
+                Text(
+                  l10n.total,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 Text(
-                  '${order.totalPrice.toStringAsFixed(0)} ل.س',
+                  '${order.totalPrice.toStringAsFixed(0)} ${l10n.currencySyp}',
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
@@ -153,8 +158,6 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-
-          // زر تغيير الحالة (للمالك فقط: preparing -> shipped)
           if (order.status == 'preparing')
             ElevatedButton(
               onPressed: () async {
@@ -164,14 +167,12 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
                   ref.invalidate(ordersProvider);
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('تم تحديث الحالة إلى: تم الإرسال'),
-                    ),
+                    SnackBar(content: Text(l10n.ownerShippedSuccess)),
                   );
                 } catch (_) {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('تعذّر تحديث حالة الطلب')),
+                    SnackBar(content: Text(l10n.failedUpdateOrderStatus)),
                   );
                 }
               },
@@ -183,14 +184,15 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text(
-                'تغيير الحالة إلى: تم الإرسال',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              child: Text(
+                l10n.ownerMarkShippedBtn,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           const SizedBox(height: 10),
-
-          // زر تبديل حالة الدفع (مدفوع <-> غير مدفوع)
           OutlinedButton(
             onPressed: () async {
               final nextStatus = order.isPaid ? 'unpaid' : 'paid';
@@ -208,15 +210,15 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
                   SnackBar(
                     content: Text(
                       nextStatus == 'paid'
-                          ? 'تم تحديث الدفع إلى: مدفوع'
-                          : 'تم تحديث الدفع إلى: غير مدفوع',
+                          ? l10n.ownerPaidSuccess
+                          : l10n.ownerUnpaidSuccess,
                     ),
                   ),
                 );
               } catch (_) {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('تعذّر تحديث حالة الدفع')),
+                  SnackBar(content: Text(l10n.ownerPaymentUpdateFailed)),
                 );
               }
             },
@@ -229,9 +231,7 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
               ),
             ),
             child: Text(
-              order.isPaid
-                  ? 'تغيير الدفع إلى: غير مدفوع'
-                  : 'تغيير الدفع إلى: مدفوع',
+              order.isPaid ? l10n.ownerMarkUnpaidBtn : l10n.ownerMarkPaidBtn,
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
           ),
@@ -269,7 +269,7 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildItemCard(OrderItemModel item) {
+  Widget _buildItemCard(OrderItemModel item, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -293,14 +293,14 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'الكمية: ${item.quantity} · السعر: ${item.price.toStringAsFixed(0)} ل.س',
+                '${l10n.quantity}: ${item.quantity} · ${l10n.price}: ${item.price.toStringAsFixed(0)} ${l10n.currencySyp}',
                 style: const TextStyle(
                   fontSize: 13,
                   color: AppColors.textSecondary,
                 ),
               ),
               Text(
-                '${item.subtotal.toStringAsFixed(0)} ل.س',
+                '${item.subtotal.toStringAsFixed(0)} ${l10n.currencySyp}',
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -312,7 +312,7 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
           if (item.returnDate.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              'موعد الإرجاع: ${item.returnDate}',
+              '${l10n.returnDateLabel}: ${item.returnDate}',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
