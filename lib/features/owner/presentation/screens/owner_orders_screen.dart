@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../../core/theme/app_colors.dart';
 import '../../../orders/data/models/order_model.dart';
 import '../../../orders/presentation/providers/orders_provider.dart';
+import 'owner_order_details_screen.dart';
 
 class OwnerOrdersScreen extends ConsumerStatefulWidget {
   const OwnerOrdersScreen({super.key});
@@ -144,7 +144,12 @@ class _OwnerOrdersScreenState extends ConsumerState<OwnerOrdersScreen> {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {
-        // الخطوة الجاية: فتح OwnerOrderDetailsScreen(orderId: order.id)
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => OwnerOrderDetailsScreen(orderId: order.id),
+          ),
+        );
       },
       child: Container(
         padding: const EdgeInsets.all(14),

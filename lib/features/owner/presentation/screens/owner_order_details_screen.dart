@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../orders/data/models/order_model.dart';
 import '../../../orders/presentation/providers/orders_provider.dart';
+import '../providers/owner_provider.dart';
 
 class OwnerOrderDetailsScreen extends ConsumerWidget {
   final int orderId;
@@ -45,12 +46,12 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
             ],
           ),
         ),
-        data: (order) => _buildContent(context, order),
+        data: (order) => _buildContent(context, ref, order),
       ),
     );
   }
 
-  Widget _buildContent(BuildContext context, OrderModel order) {
+  Widget _buildContent(BuildContext context, WidgetRef ref, OrderModel order) {
     Color statusBg = AppColors.badgePreparingBg;
     Color statusFg = AppColors.badgePreparingText;
     if (order.status == 'shipped') {
@@ -156,11 +157,23 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
           // زر تغيير الحالة (للمالك فقط: preparing -> shipped)
           if (order.status == 'preparing')
             ElevatedButton(
-              onPressed: () {
-                // الخطوة الجاية: استدعاء PATCH /orders/{id}/status بـ 'shipped'
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('جاهز لربط تغيير الحالة')),
-                );
+              onPressed: () async {
+                try {
+                  await ref.read(ownerRepositoryProvider).shipOrder(order.id);
+                  ref.invalidate(orderDetailsProvider(order.id));
+                  ref.invalidate(ordersProvider);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('تم تحديث الحالة إلى: تم الإرسال'),
+                    ),
+                  );
+                } catch (_) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('تعذّر تحديث حالة الطلب')),
+                  );
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
@@ -179,11 +192,33 @@ class OwnerOrderDetailsScreen extends ConsumerWidget {
 
           // زر تبديل حالة الدفع (مدفوع <-> غير مدفوع)
           OutlinedButton(
-            onPressed: () {
-              // الخطوة الجاية: استدعاء PATCH /orders/{id}/payment
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('جاهز لربط تغيير حالة الدفع')),
-              );
+            onPressed: () async {
+              final nextStatus = order.isPaid ? 'unpaid' : 'paid';
+              try {
+                await ref
+                    .read(ownerRepositoryProvider)
+                    .updatePaymentStatus(
+                      orderId: order.id,
+                      paymentStatus: nextStatus,
+                    );
+                ref.invalidate(orderDetailsProvider(order.id));
+                ref.invalidate(ordersProvider);
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      nextStatus == 'paid'
+                          ? 'تم تحديث الدفع إلى: مدفوع'
+                          : 'تم تحديث الدفع إلى: غير مدفوع',
+                    ),
+                  ),
+                );
+              } catch (_) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('تعذّر تحديث حالة الدفع')),
+                );
+              }
             },
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primaryDark,
