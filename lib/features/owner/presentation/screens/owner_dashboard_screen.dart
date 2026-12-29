@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_2/view/ProfileScreen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -28,15 +29,7 @@ class _OwnerDashboardScreenState extends ConsumerState<OwnerDashboardScreen> {
       const BooksManagementScreen(),
       const OwnerOrdersScreen(),
       const OwnerReportScreen(),
-      const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(
-          child: Text(
-            'صفحة الحساب (تُربط مع شاشة البروفايل)',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-          ),
-        ),
-      ),
+      const ProfileScreen(),
     ];
 
     return Scaffold(
